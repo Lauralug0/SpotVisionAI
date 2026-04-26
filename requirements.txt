@@ -1,0 +1,6 @@
+python-dotenv
+numpy
+opencv-python
+torch
+ultralytics
+flask

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data and large files
+datasets/
+dataset/
+artifacts/
+output/
+video/
+*.zip
+
+# Training artifacts
+spotvision_finetuned*/
+runs/
+
+# OS files
+.DS_Store
+Thumbs.db
