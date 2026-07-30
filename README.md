@@ -1,223 +1,167 @@
-**SpotVision AI**  
+# SpotVision AI
+
 Automatic Parking Slot Occupancy Detection using Computer Vision
 
-\---
+## Project Description
 
-**Project Description**
+SpotVision AI is a computer vision system designed to automatically detect
+parking slot occupancy from video streams. The project is implemented as an
+inference service that exposes its results exclusively through an API.
 
-SpotVision AI is a computer vision system designed to automatically detect parking slot occupancy from images or video streams. The project is implemented as an inference service that exposes its results exclusively through an application programming interface.
+The system uses a multiclass object detection model that directly identifies
+parking slots as empty or occupied. This approach eliminates the need for
+manual slot mapping, external geometric rules, or additional reasoning layers
+outside the model.
 
-The system uses a multiclase object detection model that directly identifies parking slots as empty or occupied. This approach eliminates the need for manual slot mapping, external geometric rules, or additional reasoning layers outside the model.
+## Project Objective
 
-The project follows a data science systems engineering approach with emphasis on automation, reproducibility, architectural clarity, and readiness for deployment in production environments.
+Design and implement an inference service capable of automatically detecting
+empty and occupied parking slots from video input, exposing results through a
+clearly defined API, validating system behavior with Postman, and ensuring
+portability through containerized execution.
 
-\---
+## Problem Formulation
 
-**Project Objective**
+Parking slot occupancy detection is formulated as a multiclass object
+detection problem. Instead of detecting vehicles and inferring occupancy
+through post-inference logic, the model is trained to directly classify each
+parking slot as either empty or occupied.
 
-The main objective of SpotVision AI is to design and implement a professional inference service capable of automatically detecting empty and occupied parking slots, processing image or video inputs without manual intervention, exposing results through a clearly defined application programming interface, validating system behavior using Postman, and ensuring system portability through containerized execution.
+## Technical Approach
 
-\---
+SpotVision AI is built around a YOLOv8 object detection model trained on
+parking imagery. During inference, the model processes each video frame and
+produces bounding boxes for parking slots along with their predicted
+occupancy class.
 
-**Problem Formulation**
+## System Architecture
 
-Parking slot occupancy detection is formulated as a multiclase object detection problem. Instead of detecting vehicles and inferring occupancy through post inference logic, the model is trained to directly classify each parking slot as either empty or occupied.
+```
+Video input
+  -> Multiclass object detection model (YOLOv8)
+  -> Automatic parking slot classification
+  -> Structured inference output
+  -> Exposure through an API
+  -> Validation using Postman
+```
 
-This formulation simplifies the inference pipeline and enables a fully automated system in which occupancy is derived directly from visual information.
+The system does not provide a browser-based interface or graphical UI.
 
-\---
+## API
 
-**Technical Approach**
+### Health Check
 
-SpotVision AI is built around a deep learning object detection model trained on parking imagery. During inference, the model processes each input image or video frame and produces bounding boxes corresponding to parking slots along with their predicted occupancy class.
+`GET /health`
 
-By learning slot occupancy directly during training, the system avoids manual calibration and reduces dependency on environment specific configuration. This design supports scalability and aligns with modern machine learning deployment practices.
+```json
+{ "status": "ok", "service": "SpotVision AI" }
+```
 
-\---
+### Inference
 
-**System Architecture**
+`POST /infer`
 
-The conceptual pipeline of SpotVision AI is defined as follows:
+**Input:** video file provided as form data under the `video` field.
 
-Image or video input  
-Multiclase object detection model  
-Automatic parking slot classification  
-Structured inference output  
-Exposure through an application programming interface  
-Validation using Postman
+**Response:**
 
-The system does not provide any browser based interface or graphical user interaction.
-
-\---
-
-**Application Programming Interface**
-
-SpotVision AI exposes a minimal and focused application programming interface designed for integration with external systems.
-
-\---
-
-**Health Check Endpoint**
-
-Method  
-GET
-
-Route  
-health
-
-Expected response  
-{ "status": "ok" }
-
-\---
-
-**Inference Endpoint**
-
-Method  
-POST
-
-Route  
-infer
-
-Input  
-Image or video file provided as form data
-
-Response  
-The response contains a structured summary of the detected parking slots and their occupancy state. An example response is shown below.
-
+```json
 {
-"slots\_detected": 24,
-"occupied": 15,
-"empty": 9,
-"class\_distribution": {
-"space occupied": 15,
-"space empty": 9
+  "frames_processed": 120,
+  "summary": {
+    "free": 9,
+    "occupied": 15
+  }
 }
-}
+```
 
-\---
+## Project Structure
 
-**Project Structure**
-
-The project is organized following a modular structure that supports separation of responsibilities and straightforward containerization.
-
-
-
-Local Development Structure
-
-
-
+```
 SpotVisionAI/
-
-├── dataset/                 # Training, validation and test splits
-
-├── spotvision-ai/            # Deployable inference service
-
-├── notebooks/               # Training and experimentation notebooks
-
-├── artifacts/               # Generated training artifacts (local only)
-
-├── datasets/                # Temporary datasets for fine-tuning (local only)
-
-└── video/                   # Source video data (local only)
-
-
-
-GitHub Repository Structure
-
-
-
-SpotVisionAI/
-
 ├── .gitignore
-
+├── .env.example
 ├── README.md
-
 ├── Dockerfile
-
 ├── requirements.txt
-
-│
-
-├── spotvision-ai/
-
+├── spotvision-ai/            # deployable inference service
 │   ├── app/
-
+│   │   └── app.py
 │   ├── core/
-
+│   │   ├── inference_engine.py
+│   │   └── video_processor.py
 │   ├── domain/
-
+│   │   └── detection.py
 │   └── models/
-
 │       └── best.pt
+├── notebooks/                # training and experimentation notebooks
+│   ├── SpotVisionAI_Training.ipynb
+│   ├── SpotVisionAI_Finetuning.ipynb
+│   └── SpotVisionAI_Inference.ipynb
+└── dataset/                  # local only, not committed
+    ├── train/
+    ├── valid/
+    └── test/
+```
 
-│
+Only the files required to understand, reproduce, and deploy the system are
+included in the GitHub repository. Datasets, generated artifacts, and raw
+video files are intentionally excluded.
 
-├── notebooks/
+## How to Run
 
-│   ├── SpotVisionAI\_Training.ipynb
+### Locally
 
-│   ├── SpotVisionAI\_Finetuning.ipynb
+```bash
+git clone https://github.com/Lauralug0/SpotVisionAI.git
+cd SpotVisionAI
+pip install -r requirements.txt
+python spotvision-ai/app/app.py
+```
 
-│   └── SpotVisionAI\_Inference.ipynb
+The API is now available at `http://localhost:5000`.
 
-│
+### With Docker
 
-└── dataset/
+```bash
+docker build -t spotvision-ai .
+docker run -p 5000:5000 spotvision-ai
+```
 
-&#x20;   ├── train/
+### Testing the API
 
-&#x20;   ├── valid/
+Use Postman (or `curl`) to call the endpoints:
 
-&#x20;   └── test/
+```bash
+curl http://localhost:5000/health
+curl -X POST -F "video=@/path/to/video.mp4" http://localhost:5000/infer
+```
 
+## Fine-tuning
 
+`notebooks/SpotVisionAI_Finetuning.ipynb` pulls its training dataset from
+Roboflow and requires a `ROBOFLOW_API_KEY`. Copy `.env.example` to `.env` and
+set your own key there — never hardcode it in the notebook.
 
-Only the files required to understand, reproduce, and deploy the system are included in the GitHub repository. Large datasets, generated artifacts, and raw video files are intentionally excluded in accordance with machine learning system best practices.
+## Tech Stack
 
+Python, YOLOv8, OpenCV, Flask, Docker
 
+## Results
 
-\---
+The system performs automatic parking slot occupancy detection and returns
+structured inference results through the API, with stable multiclass
+detection behavior across test video sequences.
 
-**How to Run**
+## Academic Context
 
-The project is designed to be executed as an inference service and consumed through an external client.
+This project is developed as part of a graduate-level course in data science
+systems (Full Stack Data Science Systems). Technical decisions prioritize
+system robustness, architectural clarity, and deployment feasibility.
 
-After installation and execution, the application programming interface is available for interaction using Postman or similar tools. All inference requests and validations must be performed through the API, not through a web browser.
+## Reproducibility
 
-\---
-
-**Tech Stack**
-
-Python  
-YOLOv8  
-OpenCV  
-Flask  
-Docker
-
-\---
-
-**Results**
-
-The system successfully performs automatic parking slot occupancy detection and returns structured inference results through the application programming interface.
-
-The current implementation demonstrates stable multiclase detection behavior, consistent slot classification, and reliable inference responses suitable for integration into larger systems.
-
-\---
-
-**Academic Context**
-
-This project is developed as part of a graduate level course in data science systems. All technical decisions are grounded in engineering principles, prioritizing system robustness, architectural clarity, and deployment feasibility rather than experimental optimization.
-
-\---
-
-**Conclusion**
-
-SpotVision AI demonstrates how parking slot occupancy detection can be implemented as a fully automated computer vision service. By framing the problem as a multiclase object detection task and exposing inference results through an application programming interface, the system aligns with real world machine learning engineering practices and supports scalable and reproducible deployment.
-
-\---
-
-\*\* Reproducibility\*\*
-
-Only the `spotvision-ai/` directory is required to deploy the system.
-Jupyter notebooks are provided for experimentation and model development.
-Large datasets and generated artifacts are excluded from version control.
-
+Only the `spotvision-ai/` directory plus `Dockerfile` and `requirements.txt`
+are required to deploy the service. Jupyter notebooks are provided for
+experimentation and model development. Large datasets and generated
+artifacts are excluded from version control.

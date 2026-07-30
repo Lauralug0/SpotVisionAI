@@ -1,6 +1,6 @@
-python-dotenv
-numpy
-opencv-python
-torch
-ultralytics
-flask
+python-dotenv>=1.0
+numpy>=1.24,<2.0
+opencv-python>=4.8
+torch>=2.0
+ultralytics>=8.0,<9.0
+flask>=2.3

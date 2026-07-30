@@ -11,14 +11,17 @@ RUN apt-get update && apt-get install -y \
 # Set application root
 WORKDIR /app
 
-# Copy project files into the container
-COPY . /app
-
-# Install Python dependencies
+# Install Python dependencies first so this layer is cached independently
+# of application code changes
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy only the deployable service (notebooks, dataset, artifacts are
+# intentionally excluded from the image)
+COPY spotvision-ai/ ./spotvision-ai/
 
 # Expose Flask port
 EXPOSE 5000
 
-# Run the application as a module
-CMD ["python", "app.py"]
+# Run the application
+CMD ["python", "spotvision-ai/app/app.py"]
